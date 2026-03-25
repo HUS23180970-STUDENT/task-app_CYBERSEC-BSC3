@@ -1,5 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from models import db, User
+from werkzeug.security import check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
+
 
 auth_bp = Blueprint('auth_bp', __name__)
 
@@ -10,11 +13,9 @@ def login():
         username = request.form['username']
         password = request.form['password']
 
-        # Vulnerable to SQL Injection due to string formatting
-        # Intentionally insecure: Using raw string formatting instead of parameterized queries
-        user = User.query.filter_by(username=username, password=password).first()
+        user = User.query.filter_by(username=username).first()
 
-        if user:
+        if user and check_password_hash(user.password, password):
             session['user_id'] = user.id
             session['username'] = user.username
             session['is_admin'] = user.is_admin
@@ -31,15 +32,14 @@ def register():
         username = request.form['username']
         password = request.form['password']
 
-        # No input validation for username/password (intentionally insecure)
-        # No password strength requirements (intentionally insecure)
-
         user = User.query.filter_by(username=username).first()
         if user:
             flash('Username already exists!')
             return redirect(url_for('auth_bp.register'))
 
-        new_user = User(username=username, password=password)
+        hashed_password = generate_password_hash(password)
+
+        new_user = User(username=username, password=hashed_password)
         db.session.add(new_user)
         db.session.commit()
 

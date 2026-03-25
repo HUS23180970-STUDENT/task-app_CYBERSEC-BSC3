@@ -1,26 +1,24 @@
 from app import app
 from models import db, User, Task
 from datetime import datetime, timedelta
+from werkzeug.security import generate_password_hash
 
 
 def populate_database():
     with app.app_context():
-        # Clear existing data
         db.drop_all()
         db.create_all()
 
         print("Creating users...")
-        # Create admin user
-        admin = User(username='admin', password='admin123', is_admin=True)
+        admin = User(username='admin', password=generate_password_hash(secrets.token_urlsafe(8)), is_admin=True)
         db.session.add(admin)
 
-        # Create regular users
         users = [
-            User(username='john', password='password123'),
-            User(username='alice', password='securepass'),
-            User(username='bob', password='bobpassword'),
-            User(username='susan', password='susan1234'),
-            User(username='mike', password='mikepass')
+            User(username='john', password=generate_password_hash(secrets.token_urlsafe(8))),
+            User(username='alice', password=generate_password_hash(secrets.token_urlsafe(8))),
+            User(username='bob', password=generate_password_hash(secrets.token_urlsafe(8))),
+            User(username='susan', password=generate_password_hash(secrets.token_urlsafe(8))),
+            User(username='mike', password=generate_password_hash(secrets.token_urlsafe(8)))
         ]
 
         for user in users:
@@ -30,7 +28,6 @@ def populate_database():
         print("Users created successfully!")
 
         print("Creating tasks...")
-        # Sample task descriptions with various content
         descriptions = [
             "Complete the project documentation by Friday.",
             "Call the client to discuss requirements.",
@@ -44,10 +41,8 @@ def populate_database():
             "Review pull requests from team members."
         ]
 
-        # Create tasks for each user
         all_users = User.query.all()
         for i, user in enumerate(all_users):
-            # Each user gets 3-5 tasks
             num_tasks = 3 + (i % 3)
             for j in range(num_tasks):
                 desc_index = (i + j) % len(descriptions)
@@ -57,23 +52,13 @@ def populate_database():
                     title=f"Task {j + 1} for {user.username}",
                     description=descriptions[desc_index],
                     created_at=datetime.utcnow() - timedelta(days=days_ago),
-                    completed=(j % 3 == 0),  # Every third task is completed
+                    completed=(j % 3 == 0),
                     user_id=user.id
                 )
                 db.session.add(task)
 
         db.session.commit()
         print("Tasks created successfully!")
-
-        print("Database populated with test data!")
-        print("\nAdmin account:")
-        print("Username: admin")
-        print("Password: admin123")
-
-        print("\nRegular user accounts (sample):")
-        print("Username: john, Password: password123")
-        print("Username: alice, Password: securepass")
-
 
 if __name__ == "__main__":
     populate_database()

@@ -26,6 +26,7 @@
                         <td>{{ user.tasks|length }}</td>
                         <td>
                             <form method="POST" action="{{ url_for('admin_bp.delete_user', user_id=user.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn-delete" {% if user.id == session.user_id %}disabled{% endif %}>Delete</button>
                             </form>
                         </td>
@@ -72,40 +73,6 @@
                 {% endfor %}
             </tbody>
         </table>
-    </div>
-
-    <!-- Direct SQL Query Section (extremely vulnerable) -->
-    <div class="admin-section">
-        <h3>Direct SQL Query (Educational Feature)</h3>
-        <form method="POST" action="{{ url_for('admin_bp.execute_query') }}">
-            <div class="form-group">
-                <textarea name="query" rows="3" placeholder="Enter SQL query..." class="sql-input"></textarea>
-            </div>
-            <button type="submit" class="btn-primary">Execute Query</button>
-        </form>
-
-        {% if query_result %}
-            <h4>Query Results:</h4>
-            <pre class="query-results">{{ query }}</pre>
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        {% for column in query_result[0]._fields %}
-                            <th>{{ column }}</th>
-                        {% endfor %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in query_result %}
-                        <tr>
-                            {% for value in row %}
-                                <td>{{ value }}</td>
-                            {% endfor %}
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% endif %}
     </div>
 </div>
 {% endblock %}

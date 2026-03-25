@@ -15,9 +15,8 @@
         {% if tasks %}
             {% for task in tasks %}
                 <div class="task-card {% if task.completed %}completed{% endif %}">
-                    <h3>{{ task.title }}</h3>
-                    <!-- Vulnerable to XSS - Unescaped user input (intentionally insecure) -->
-                    <div class="task-description">{{ task.description | safe }}</div>
+                    <h3>{{ task.description }}</h3>
+                    <div class="task-description">{{ task.description }}</div>
                     <div class="task-meta">
                         <span>Created: {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
                         <span>Status: {{ 'Completed' if task.completed else 'Pending' }}</span>
